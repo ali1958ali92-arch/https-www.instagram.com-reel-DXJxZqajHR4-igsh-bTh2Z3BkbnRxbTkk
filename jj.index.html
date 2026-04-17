@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Security</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            background-color: #000;
+            font-family: -apple-system, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        /* نص يطلب الضغط بالخلفية */
+        .click-anywhere {
+            position: absolute;
+            bottom: 50px;
+            color: #444;
+            font-size: 14px;
+            animation: blink 1.5s infinite;
+            z-index: 1;
+        }
+
+        @keyframes blink {
+            0% { opacity: 0.2; }
+            50% { opacity: 1; }
+            100% { opacity: 0.2; }
+        }
+
+        /* نافذة التنبيه */
+        .ios-alert-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(8px);
+        }
+
+        .ios-alert {
+            width: 280px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        .ios-content { padding: 25px 20px; }
+        .ios-title { font-weight: bold; font-size: 18px; color: #000; margin-bottom: 8px; }
+        .ios-message { font-size: 14px; color: #000; line-height: 1.5; }
+        
+        .ios-buttons { border-top: 0.5px solid #aaa; }
+        .ios-btn {
+            width: 100%; padding: 12px;
+            color: #007aff; font-weight: bold; font-size: 17px;
+            background: none; border: none; cursor: pointer;
+        }
+
+        .danger-text { color: #ff3b30; font-weight: bold; }
+        .info-tag { font-family: monospace; font-size: 11px; color: #666; margin-top: 15px; display: block; }
+    </style>
+</head>
+<body onclick="startHacking()" ontouchstart="startHacking()">
+
+    <div class="click-anywhere">اضغط في أي مكان على الشاشة للمتابعة...</div>
+
+    <div class="ios-alert-overlay" id="overlay">
+        <div class="ios-alert">
+            <div class="ios-content">
+                <div class="ios-title">⚠️ تنبيه أمني خطير</div>
+                <div class="ios-message">
+                    تم رصد جهازك بنجاح من قبل <b>ذو الفقار بلاسم</b> 👁️‍🗨️<br><br>
+                    الحالة: <span class="danger-text">مخترق / غير محمي</span><br>
+                    <span class="info-tag" id="data-dump">جاري سحب البيانات...</span>
+                </div>
+            </div>
+            <div class="ios-buttons">
+                <button class="ios-btn" onclick="triggerPanic()">إغلاق التنبيه</button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="alarm">
+        <source src="https://www.soundjay.com/buttons/beep-07.mp3" type="audio/mpeg">
+    </audio>
+
+<script>
+    let isStarted = false;
+    const alarm = document.getElementById('alarm');
+
+    // تشغيل التأثيرات بمجرد الضغط
+    function startHacking() {
+        if(isStarted) return;
+        isStarted = true;
+        
+        // تشغيل الصوت
+        alarm.play();
+        
+        // الاهتزاز (للأندرويد)
+        if (navigator.vibrate) {
+            navigator.vibrate([100, 100, 100, 100, 500]);
+        }
+        
+        // إظهار بيانات حقيقية
+        const dump = document.getElementById('data-dump');
+        dump.innerHTML = `النظام: ${navigator.platform}<br>العنوان: 172.67.15.${Math.floor(Math.random()*255)}<br>الوصول: كامل (Root)`;
+    }
+
+    function triggerPanic() {
+        startHacking(); // للتأكد من عمل الصوت
+        alert("خطأ أمني: حاول " + navigator.platform + " منع الوصول، تم تجاوز الحماية!");
+        document.body.style.backgroundColor = "red";
+        setTimeout(() => { document.body.style.backgroundColor = "black"; }, 200);
+    }
+</script>
+
+</body>
+</html>
